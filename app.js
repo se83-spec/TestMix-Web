@@ -158,7 +158,7 @@
   }
 
   const questionNumber =
-    /^\s*\d{1,5}[.)]\s+.+$/;
+    /^\s*\d{1,5}[.)]\s*.+$/;
 
   const answerLine =
     /^(?:ответ|правильный ответ|answer|дұрыс жауап|жауап)\s*[:\-–—]\s*([A-Za-zА-Яа-яЁё]|\d{1,2})[.)]?\s*$/iu;
@@ -235,7 +235,7 @@
     let text = lines[0].trim();
 
     if (!tagged) {
-      text = text.replace(/^\d{1,5}[.)]\s+/, "").trim();
+      text = text.replace(/^\d{1,5}[.)]\s*/, "").trim();
     }
 
     if (!text) {
