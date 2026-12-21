@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>TestMix Web</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --card: #1c2940;
+      --text: #f8fafc;
+      --muted: #a8b7d0;
+      --purple: #5749dc;
+      --blue: #2563eb;
+      --green: #047857;
+      --red: #be123c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .wrap {
+      max-width: 760px;
+      margin: auto;
+      padding: 22px 14px 40px;
+    }
+
+    h1 { margin: 0; color: #a5b4fc; }
+    h2 { margin-top: 0; }
+    .muted { color: var(--muted); }
+    .hidden { display: none !important; }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      margin: 12px 0;
+    }
+
+    button {
+      width: 100%;
+      min-height: 50px;
+      margin: 6px 0;
+      padding: 12px 14px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--card);
+      color: #fff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.primary { background: var(--purple); }
+    button.blue { background: var(--blue); }
+    button.green { background: var(--green); }
+    button.danger { background: var(--red); }
+    button:disabled { opacity: .45; }
+
+    .row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .row > button { flex: 1; }
+
+    label.setting {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      flex: 0 0 auto;
+    }
+
+    input[type="number"],
+    textarea {
+      width: 100%;
+      margin-top: 8px;
+      padding: 14px;
+      border: 1px solid #40516d;
+      border-radius: 12px;
+      background: #111a2c;
+      color: var(--text);
+      font: inherit;
+    }
+
+    textarea {
+      min-height: 240px;
+      resize: vertical;
+    }
+
+    #options button {
+      height: auto;
+      text-align: left;
+      white-space: normal;
+      font-weight: 400;
+    }
+
+    #options button.correct { background: var(--green); }
+    #options button.wrong { background: var(--red); }
+    #options button.selected { background: var(--purple); }
+
+    #message {
+      display: none;
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 24px;
+      z-index: 10;
+      max-width: 600px;
+      margin: auto;
+      padding: 16px;
+      border-radius: 16px;
+      background: #2563eb;
+      color: #fff;
+      box-shadow: 0 8px 30px #0008;
+    }
+
+    #message.show { display: block; }
+    #message.error { background: var(--red); }
+    #message.success { background: var(--green); }
+
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="wrap">
+    <header>
+      <h1>🎓 TestMix Web</h1>
+      <p class="muted">Подготовка к экзаменам на iPhone</p>
+    </header>
+
+    <section id="home" class="card">
+      <h2>📚 Банк вопросов</h2>
+      <p id="bankCount">Загружено вопросов: 0</p>
+
+      <input
+        id="fileInput"
+        type="file"
+        accept=".docx,.txt,text/plain"
+        hidden
+      >
+
+      <button id="importBtn" class="primary" type="button">
+        📂 Загрузить Word / TXT
+      </button>
+
+      <button id="pasteBtn" class="blue" type="button">
+        📋 Вставить текст теста
+      </button>
+
+      <button id="demoBtn" type="button">
+        🧪 Попробовать пример
+      </button>
+
+      <h2>🎯 Настройки теста</h2>
+
+      <label class="setting">
+        Количество вопросов
+        <input id="countInput" type="number" min="1" value="20">
+      </label>
+
+      <label class="setting">
+        <input id="shuffleQuestions" type="checkbox" checked>
+        Перемешивать вопросы
+      </label>
+
+      <label class="setting">
+        <input id="shuffleAnswers" type="checkbox" checked>
+        Перемешивать ответы
+      </label>
+
+      <label class="setting">
+        <input id="learningMode" type="checkbox" checked>
+        Режим обучения
+      </label>
+
+      <label class="setting">
+        <input id="firstAnswerCorrect" type="checkbox">
+        Первый ответ правильный
+      </label>
+
+      <button id="startBtn" class="primary" type="button">
+        ▶ Начать тестирование
+      </button>
+
+      <button id="clearBankBtn" class="danger" type="button">
+        🗑 Удалить банк вопросов
+      </button>
+
+      <p class="muted">
+        Тесты обрабатываются в браузере и сохраняются только
+        на этом устройстве. В GitHub их загружать не нужно.
+      </p>
+    </section>
+
+    <section id="pastePanel" class="card hidden">
+      <h2>📋 Импорт текста</h2>
+
+      <textarea
+        id="pasteText"
+        placeholder="Вставьте сюда вопросы теста..."
+        spellcheck="false"
+      ></textarea>
+
+      <button id="parsePasteBtn" class="primary" type="button">
+        🔍 Распознать вопросы
+      </button>
+
+      <button id="pasteHomeBtn" type="button">
+        ← Назад
+      </button>
+    </section>
+
+    <section id="quiz" class="hidden">
+      <div id="quizHeader" class="card"></div>
+      <div id="questionText" class="card"></div>
+      <div id="options"></div>
+      <div id="quizFeedback" class="card hidden"></div>
+
+      <div class="row">
+        <button id="prevBtn" type="button">← Назад</button>
+        <button id="nextBtn" class="primary" type="button">
+          Следующий →
+        </button>
+      </div>
+
+      <button id="finishBtn" class="green" type="button">
+        🏁 Завершить тест
+      </button>
+
+      <button id="exitBtn" type="button">
+        Выйти из теста
+      </button>
+    </section>
+
+    <section id="results" class="card hidden">
+      <h2>🏆 Тест завершён</h2>
+      <div id="resultText"></div>
+
+      <button id="reviewBtn" class="primary" type="button">
+        📖 Разбор ответов
+      </button>
+
+      <button id="retryBtn" type="button">
+        🔄 Повторить тест
+      </button>
+
+      <button id="resultsHomeBtn" class="green" type="button">
+        🏠 На главную
+      </button>
+    </section>
+
+    <section id="review" class="hidden">
+      <div id="reviewList"></div>
+      <button id="reviewBackBtn" type="button">
+        ← Назад к результатам
+      </button>
+    </section>
+
+    <footer>TestMix Web • версия для проверки</footer>
+  </main>
+
+  <div id="message" role="status"></div>
+
+  <!-- JSZip используется только для чтения DOCX прямо в браузере. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
